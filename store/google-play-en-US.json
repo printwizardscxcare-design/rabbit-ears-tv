@@ -1,0 +1,12 @@
+{
+  "title": "rabbit-ears.stream tv",
+  "shortDescription": "Internet Archive streams with TV themes, captions and remote-friendly controls",
+  "fullDescription": "rabbit-ears.stream tv brings Internet Archive streaming to your television, with a remote-friendly channel guide and a choice of nine themed TV designs.\n\nBrowse channels, save favorites on your TV, and watch a shared live broadcast. Choose the themed cabinet view or fill the screen with video and captions. Compact playback controls disappear when you are watching and return with the remote.\n\nUse available show subtitles, choose a subtitle language when a translated track exists, and adjust caption color and backing. Captions already embedded in a video remain part of the picture.\n\nThe app requires an internet connection and streams video rather than downloading shows. Favorites, last channel, theme and caption preferences are saved locally. No sign-in is required. This TV version does not include Discord posting, radio or games.\n\nrabbit-ears.stream is an independent project and is not affiliated with or endorsed by the Internet Archive. Stream availability and subtitle availability vary. The service includes historical commercial breaks.\n\nSupport: rabbitearsemail@gmail.com",
+  "supportEmail": "rabbitearsemail@gmail.com",
+  "website": "https://rabbit-ears.stream/",
+  "privacyPolicy": "https://rabbit-ears.stream/privacy/#tv-apps",
+  "category": "Entertainment",
+  "price": "Free",
+  "status": "DRAFT — not submitted; owner policy declarations and content rights remain open",
+  "platform": "google-play"
+}

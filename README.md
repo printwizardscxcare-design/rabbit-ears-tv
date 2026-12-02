@@ -97,3 +97,7 @@ See [the validation record](docs/VALIDATION.md). Emulator and browser checks can
 Report device model, Android/Fire OS version, app version and the channel involved in [Issues](https://github.com/printwizardscxcare-design/rabbit-ears-tv/issues). Do not include passwords or tokens.
 
 The application code is MIT licensed; the Gradle wrapper retains its upstream license notices. Rabbit Ears is an independent Internet Archive streaming viewer.
+
+## Store preparation
+
+A signed **0.1.0-rc.1** candidate is prepared separately from the public debug betas: a Google Play Android TV AAB and an Amazon Fire OS APK. Store accounts, rights, declarations, screenshots and device acceptance still need completion. Start with the [store checklist](store/RELEASE-CHECKLIST.md) and [owner account setup](store/ACCOUNT-SETUP.md). The candidate adds in-app privacy information and accurate active media-session state. Public beta downloads above remain beta 2 until a separately published update.

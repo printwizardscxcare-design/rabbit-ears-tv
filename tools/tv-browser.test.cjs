@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..'),script=fs.readFileSync(path.join(root,'a
 const source=process.env.RABBIT_TV_SITE_SOURCE;
 const {PNG}=require('pngjs'),jsQR=require('jsqr');
 const donationQR={};
-for(const [target,url] of [['team','https://ko-fi.com/rabbitears'],['archive','https://archive.org/donate']]){
+for(const [target,url] of [['team','https://ko-fi.com/rabbitears'],['archive','https://archive.org/donate'],['privacy','https://rabbit-ears.stream/privacy/#tv-apps']]){
  const bytes=fs.readFileSync(path.join(root,'app/src/main/assets/donation-'+target+'.png'));const png=PNG.sync.read(bytes);
  assert.equal(jsQR(new Uint8ClampedArray(png.data),png.width,png.height)?.data,url,'Bundled QR decodes to the correct destination');
  donationQR[target]='data:image/png;base64,'+bytes.toString('base64');
@@ -64,6 +64,10 @@ test('TV remote UI: channels, focus, favorites, themes, captions, persistence an
   }
  }
  await page.setViewportSize({width:1280,height:720});
+ await page.evaluate(()=>RabbitTV.guide());await page.getByRole('button',{name:'Help',exact:true}).focus();await page.keyboard.press('Enter');await page.getByRole('button',{name:'Privacy policy',exact:true}).focus();await page.keyboard.press('Enter');
+ assert.ok((await page.locator('#re-tv-layer').textContent()).includes('rabbitearsemail@gmail.com'));
+ await page.getByRole('button',{name:'Full privacy policy',exact:true}).focus();await page.keyboard.press('Enter');
+ const policyImage=page.locator('.re-tv-donation img');assert.ok(await policyImage.isVisible());const policyPNG=PNG.sync.read(await policyImage.screenshot());assert.equal(jsQR(new Uint8ClampedArray(policyPNG.data),policyPNG.width,policyPNG.height)?.data,'https://rabbit-ears.stream/privacy/#tv-apps');assert.equal(await page.evaluate(()=>RabbitTV.back()),true);assert.equal(await page.locator('#re-tv-layer h1').textContent(),'Privacy');
  await page.evaluate(()=>RabbitTV.captions());await page.getByRole('button',{name:'Yellow captions',exact:true}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>store.get('re_caption_style')),'yellow');
  await page.getByRole('button',{name:'Español',exact:true}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>store.get('re_caption_language')),'es');
  assert.equal(await page.evaluate(()=>qaVideo===document.getElementById('vid')),true,'Menus preserve the current video node');

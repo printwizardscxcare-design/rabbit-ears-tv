@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0-rc.1",
+  "versionCode": 3,
+  "package": "stream.rabbitears.tv",
+  "status": "prepared for owner review; not submitted to stores",
+  "files": [
+    {
+      "platform": "google-play",
+      "file": "rabbit-ears-tv-google-play-0.1.0-rc.1.aab",
+      "bytes": 1731014,
+      "sha256": "b8fe4f4e3e0bd48fde2e312b8f082c225bb8db2b3471b2cbe2822bb6cb94fd5c",
+      "nativeLibraries": []
+    },
+    {
+      "platform": "amazon-fireos",
+      "file": "rabbit-ears-tv-amazon-fireos-0.1.0-rc.1.apk",
+      "bytes": 1769815,
+      "sha256": "e3bbf0a964886e4cf9c6232045fda4edaca2188ec547795466a044d385645045",
+      "nativeLibraries": []
+    }
+  ],
+  "signing": "separate Google upload and Amazon release certificates; private keys are not in GitHub",
+  "deviceAcceptance": "pending physical Google/Android TV and Fire OS testing",
+  "contentRights": "not cleared by this preparation"
+}

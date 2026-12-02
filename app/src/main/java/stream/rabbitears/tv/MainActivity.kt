@@ -39,11 +39,23 @@ class MainActivity : ComponentActivity() {
     private var rendererGone = false
     private var customView: View? = null
     private var customCallback: WebChromeClient.CustomViewCallback? = null
+    private val sessionHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var foreground = false
+    private val sessionTick = object : Runnable { override fun run() {
+        if (!foreground) return
+        if (::web.isInitialized && !rendererGone && NavigationPolicy.ownedPage(web.url ?: "")) web.evaluateJavascript("JSON.stringify((()=>{const v=document.getElementById('vid');return v?{paused:v.paused,position:v.currentTime,title:document.getElementById('title')?.textContent||'rabbit-ears.stream tv'}:null})())") { raw ->
+            try { val encoded = org.json.JSONTokener(raw).nextValue(); if (encoded is String) { val data=JSONObject(encoded);
+                mediaSession?.setPlaybackState(android.media.session.PlaybackState.Builder().setActions(sessionActions()).setState(if(data.optBoolean("paused",true)) android.media.session.PlaybackState.STATE_PAUSED else android.media.session.PlaybackState.STATE_PLAYING, (data.optDouble("position",0.0)*1000).toLong(), if(data.optBoolean("paused",true)) 0f else 1f).build())
+                mediaSession?.setMetadata(android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE,data.optString("title")).build())
+            } } catch (_: Exception) { /* A page transition can invalidate a snapshot. */ }
+        }
+        sessionHandler.postDelayed(this, 1000)
+    } }
     private var mediaSession: android.media.session.MediaSession? = null
     private val tvScript by lazy { assets.open("tv.js").bufferedReader().use { it.readText() } }
     private val tvStyle by lazy { assets.open("tv.css").bufferedReader().use { it.readText() } }
     private val donationCodes by lazy { JSONObject().apply {
-        for (target in listOf("team", "archive")) put(target, "data:image/png;base64," + android.util.Base64.encodeToString(assets.open("donation-$target.png").use { it.readBytes() }, android.util.Base64.NO_WRAP))
+        for (target in listOf("team", "archive", "privacy")) put(target, "data:image/png;base64," + android.util.Base64.encodeToString(assets.open("donation-$target.png").use { it.readBytes() }, android.util.Base64.NO_WRAP))
     } }
 
 
@@ -93,7 +105,10 @@ class MainActivity : ComponentActivity() {
             }
             web.webViewClient = object : WebViewClient() {
                 @Suppress("DEPRECATION")
-                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean = !NavigationPolicy.ownedPage(url)
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    if (url == "rabbitearstv://exit" && NavigationPolicy.ownedPage(view.url ?: "")) { confirmExit(); return true }
+                    return !NavigationPolicy.ownedPage(url)
+                }
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return !NavigationPolicy.secureResource(request.url.toString())
                     if (request.url.toString() == "rabbitearstv://exit" && NavigationPolicy.ownedPage(view.url ?: "")) { confirmExit(); return true }
@@ -158,6 +173,7 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) { override fun handleOnBackPressed() { handleBack() } })
     }
 
+    private fun sessionActions(): Long = android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE or android.media.session.PlaybackState.ACTION_PLAY_PAUSE or android.media.session.PlaybackState.ACTION_FAST_FORWARD or android.media.session.PlaybackState.ACTION_REWIND or android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT or android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS
     private fun showError(message: String) { errorText.text = message; errorPanel.visibility = View.VISIBLE; errorPanel.bringToFront(); progress.visibility = View.GONE; retry.requestFocus() }
     private fun leaveCustomView() { customView?.let { root.removeView(it) }; customView = null; customCallback?.onCustomViewHidden(); customCallback = null }
     private fun handleBack() {
@@ -180,7 +196,7 @@ class MainActivity : ComponentActivity() {
         }
         return false
     }
-    override fun onPause() { mediaSession?.isActive=false; if (::web.isInitialized && !rendererGone) { web.evaluateJavascript("window.RabbitTV&&window.RabbitTV.suspend()", null); web.onPause() }; super.onPause() }
-    override fun onResume() { super.onResume(); mediaSession?.isActive=true; if (::web.isInitialized && !rendererGone) { web.onResume(); web.evaluateJavascript("window.RabbitTV&&window.RabbitTV.resume()", null) } }
-    override fun onDestroy() { mediaSession?.release(); if (::web.isInitialized && !rendererGone) { root.removeView(web); web.destroy() }; super.onDestroy() }
+    override fun onPause() { foreground=false; sessionHandler.removeCallbacks(sessionTick); mediaSession?.isActive=false; if (::web.isInitialized && !rendererGone) { web.evaluateJavascript("window.RabbitTV&&window.RabbitTV.suspend()", null); web.onPause() }; super.onPause() }
+    override fun onResume() { super.onResume(); foreground=true; sessionHandler.removeCallbacks(sessionTick); sessionHandler.post(sessionTick); mediaSession?.isActive=true; if (::web.isInitialized && !rendererGone) { web.onResume(); web.evaluateJavascript("window.RabbitTV&&window.RabbitTV.resume()", null) } }
+    override fun onDestroy() { foreground=false; sessionHandler.removeCallbacks(sessionTick); mediaSession?.release(); if (::web.isInitialized && !rendererGone) { root.removeView(web); web.destroy() }; super.onDestroy() }
 }

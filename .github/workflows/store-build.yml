@@ -1,0 +1,43 @@
+name: Signed store candidate
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        required: true
+        options: [androidtv, fireos]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    environment: store-${{ inputs.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build signed candidate
+        env:
+          KEYSTORE_B64: ${{ secrets.TV_KEYSTORE_B64 }}
+          TV_UPLOAD_STORE_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
+          TV_UPLOAD_KEY_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
+          TV_UPLOAD_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Configure private signing secrets and environment approval before running."; exit 1; }
+          umask 077
+          export TV_UPLOAD_STORE_FILE="$RUNNER_TEMP/store-signing.p12"
+          trap 'rm -f "$TV_UPLOAD_STORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$TV_UPLOAD_STORE_FILE"
+          chmod +x gradlew
+          if [ "$PLATFORM" = androidtv ]; then ./gradlew --no-daemon testAndroidtvDebugUnitTest lintAndroidtvDebug bundleAndroidtvRelease; else ./gradlew --no-daemon testFireosDebugUnitTest lintFireosDebug assembleFireosRelease; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-candidate-${{ inputs.platform }}
+          path: |
+            app/build/outputs/bundle/androidtvRelease/*.aab
+            app/build/outputs/apk/fireos/release/*.apk
+          retention-days: 7
