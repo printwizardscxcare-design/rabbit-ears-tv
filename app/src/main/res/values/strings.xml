@@ -1,0 +1,5 @@
+<resources>
+<string name="app_name">rabbit-ears.stream tv</string>
+<string name="retry">Retry</string><string name="exit_title">Leave rabbit-ears.stream tv?</string><string name="exit_message">Your favorites and settings will stay saved on this TV.</string><string name="keep_watching">Keep watching</string><string name="exit_app">Exit</string>
+<string name="network_error">Could not connect to Rabbit Ears. Check the TV’s internet connection, then retry.</string><string name="secure_error">The secure connection could not be verified. Check the TV’s date, time and connection, then retry.</string><string name="player_error">The TV player stopped. Press Retry to reopen it.</string><string name="webview_error">This TV needs a working Android System WebView to run Rabbit Ears. Update the TV’s system software, then retry.</string>
+</resources>

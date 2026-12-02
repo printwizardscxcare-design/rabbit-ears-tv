@@ -1,0 +1,50 @@
+name: TV builds
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - flavor: androidtv
+            task: Androidtv
+          - flavor: fireos
+            task: Fireos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Unit tests, lint and APK
+        run: ./gradlew test${{ matrix.task }}DebugUnitTest lint${{ matrix.task }}Debug assemble${{ matrix.task }}Debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rabbit-ears-tv-${{ matrix.flavor }}-debug
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.flavor }}
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-*.html
+  remote-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      - run: npx playwright install --with-deps chromium
+        working-directory: tools
+      - run: npm test
+        working-directory: tools

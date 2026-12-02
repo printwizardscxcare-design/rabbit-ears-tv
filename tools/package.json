@@ -1,0 +1,1 @@
+{"name":"rabbit-ears-tv-ui-checks","private":true,"scripts":{"test":"node --test tv-browser.test.cjs"},"devDependencies":{"playwright":"1.65.1"}}
