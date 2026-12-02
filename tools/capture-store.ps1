@@ -1,7 +1,8 @@
 param([Parameter(Mandatory=$true)][string]$Serial,[Parameter(Mandatory=$true)][ValidateSet('google-tv','fireos')][string]$Platform,[Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$Adb='adb')
 $ErrorActionPreference='Stop'
 $manufacturer=(& $Adb -s $Serial shell getprop ro.product.manufacturer).Trim()
-if($Platform -eq 'fireos' -and $manufacturer -notmatch 'Amazon'){throw 'Fire OS store captures require an Amazon device; do not relabel emulator images.'}
+$features=(& $Adb -s $Serial shell pm list features) -join "`n"
+if($Platform -eq 'fireos' -and $features -notmatch 'amazon\.hardware\.fire_tv'){throw 'Fire TV store captures require a device advertising the Fire TV feature; do not relabel tablet or emulator images.'}
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 foreach($screen in @('guide','playback','captions')){
  Read-Host "Show $screen on the selected TV using approved content, then press Enter" | Out-Null

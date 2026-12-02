@@ -14,4 +14,4 @@ Record device model, OS/build, system WebView version, package version/code, sig
 - Review release signing/debuggable flag, clean install and a version-code-increased update. A debug beta cannot update to a different signing certificate in place.
 - Capture three approved 1920×1080 TV screenshots. Use content with verified rights; never invent video stills or label browser previews as physical Fire TV captures.
 
-Use `tools/capture-store.ps1` with an explicitly selected ADB serial. It checks device manufacturer before accepting Fire OS captures and prompts before each screenshot. Google TV/Android TV emulator images can be labeled as such.
+Use `tools/capture-store.ps1` with an explicitly selected ADB serial. It checks the Fire TV device feature before accepting Fire OS captures and prompts before each screenshot. Google TV/Android TV emulator images can be labeled as such.

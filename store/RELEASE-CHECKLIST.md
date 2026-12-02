@@ -15,7 +15,7 @@ Package: `stream.rabbitears.tv`. Candidate: **0.1.0-rc.1**, version code **3**. 
 
 - [ ] Owner signs in to Google Play Console and completes personal-account, identity/contact/device verification. Check the existing Google account first: earlier setup in this project may already have paid the registration fee. Do not pay twice.
 - [ ] Owner registers a free Amazon Developer account and accepts the developer agreement. Do not send passwords, ID documents or payment details in chat.
-- [ ] Reserve `stream.rabbitears.tv` in each console and create an Entertainment app. Keep the lowercase product title. Use Google Play App Signing with a Google-generated app signing key and the prepared upload key.
+- [ ] Reserve `stream.rabbitears.tv` in each console and create an Entertainment app. In Amazon device targeting, enable only tested Fire TV models running Fire OS; exclude Fire tablets and Vega devices. Keep the lowercase product title. Use Google Play App Signing with a Google-generated app signing key and the prepared upload key.
 - [ ] Resolve distribution rights for the actual catalog and all marketing imagery. An Internet Archive URL is evidence of hosting, not distribution permission. `rights-review.csv` supplies a review template. The current shared player is not a rights-cleared store catalog; no clearance is claimed.
 - [ ] Owner approves countries, audience and content-rating questionnaire based on the whole catalog. Do not select an all-ages/child-directed rating from the app UI alone.
 - [ ] Review the privacy and Data safety/Appstore privacy declarations in `PRIVACY-AND-POLICY.md`; do not claim no collection merely because settings stay local.
