@@ -4,6 +4,14 @@ const fs=require('node:fs');const path=require('node:path');
 const {chromium}=require(process.env.RABBIT_TV_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..'),script=fs.readFileSync(path.join(root,'app/src/main/assets/tv.js'),'utf8'),css=fs.readFileSync(path.join(root,'app/src/main/assets/tv.css'),'utf8');
 const source=process.env.RABBIT_TV_SITE_SOURCE;
+const {PNG}=require('pngjs'),jsQR=require('jsqr');
+const donationQR={};
+for(const [target,url] of [['team','https://ko-fi.com/rabbitears'],['archive','https://archive.org/donate']]){
+ const bytes=fs.readFileSync(path.join(root,'app/src/main/assets/donation-'+target+'.png'));const png=PNG.sync.read(bytes);
+ assert.equal(jsQR(new Uint8ClampedArray(png.data),png.width,png.height)?.data,url,'Bundled QR decodes to the correct destination');
+ donationQR[target]='data:image/png;base64,'+bytes.toString('base64');
+}
+
 test('TV remote UI: channels, focus, favorites, themes, captions, persistence and Back', {timeout:180000},async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.RABBIT_TV_BROWSER_EXE?{executablePath:process.env.RABBIT_TV_BROWSER_EXE}:{})});
  try{
@@ -15,7 +23,7 @@ test('TV remote UI: channels, focus, favorites, themes, captions, persistence an
   const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
   try{await route.fulfill({contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});}catch{await route.fulfill({status:404,body:'Not found'});}
  });
- await context.addInitScript(()=>{localStorage.setItem('re_welcomed','true');HTMLMediaElement.prototype.load=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};});
+ await context.addInitScript(codes=>{window.RabbitTVBuild={donationQR:codes};localStorage.setItem('re_welcomed','true');HTMLMediaElement.prototype.load=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};},donationQR);
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{if(e.stack?.includes('tv.js'))errors.push(e.message);});
  async function inject(){await page.waitForFunction(()=>window.REUI);await page.addStyleTag({content:css});await page.addScriptTag({content:script});await page.waitForFunction(()=>window.RabbitTV?.ready);await page.evaluate(()=>{automaticPlaybackRecovery?.stop();clearTimeout(playbackTimer);});}
  await page.goto('https://rabbit-ears.stream/#tv');await inject();
@@ -45,6 +53,17 @@ test('TV remote UI: channels, focus, favorites, themes, captions, persistence an
   await page.getByRole('button',{name:'Exit full',exact:true}).focus();await page.keyboard.press('Enter');
 
  }
+ for(const width of [960,1280]){
+  await page.setViewportSize({width,height:width===960?540:720});
+  await page.evaluate(()=>RabbitTV.guide());await page.getByRole('button',{name:'Support',exact:true}).focus();await page.keyboard.press('Enter');
+  for(const name of ['Buy the team a beer','Donate to the Internet Archive']){
+   await page.getByRole('button',{name,exact:true}).focus();await page.keyboard.press('Enter');
+   const image=page.locator('.re-tv-donation img');assert.ok(await image.isVisible());assert.ok(await image.evaluate(img=>img.naturalWidth>0));const rendered=PNG.sync.read(await image.screenshot());assert.equal(jsQR(new Uint8ClampedArray(rendered.data),rendered.width,rendered.height)?.data,name==='Buy the team a beer'?'https://ko-fi.com/rabbitears':'https://archive.org/donate');
+   const panel=await page.locator('#re-tv-layer').boundingBox(),box=await image.boundingBox();assert.ok(box.x>=panel.x&&box.y>=panel.y&&box.y+box.height<=panel.y+panel.height);
+   assert.equal(await page.evaluate(()=>RabbitTV.back()),true);assert.equal(await page.locator('#re-tv-layer h1').textContent(),'Support Rabbit Ears');
+  }
+ }
+ await page.setViewportSize({width:1280,height:720});
  await page.evaluate(()=>RabbitTV.captions());await page.getByRole('button',{name:'Yellow captions',exact:true}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>store.get('re_caption_style')),'yellow');
  await page.getByRole('button',{name:'Español',exact:true}).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>store.get('re_caption_language')),'es');
  assert.equal(await page.evaluate(()=>qaVideo===document.getElementById('vid')),true,'Menus preserve the current video node');

@@ -8,8 +8,8 @@ Get the APK for your TV from [Releases](https://github.com/printwizardscxcare-de
 
 | File | For |
 | --- | --- |
-| `rabbit-ears-tv-androidtv-beta.1.apk` | Android TV and Google TV |
-| `rabbit-ears-tv-fireos-beta.1.apk` | Fire TV devices running Android-based Fire OS |
+| `rabbit-ears-tv-androidtv-beta.2.apk` | Android TV and Google TV |
+| `rabbit-ears-tv-fireos-beta.2.apk` | Fire TV devices running Android-based Fire OS |
 
 These are **debug-signed sideloading betas**, not Google Play or Amazon Appstore releases. They use the same application ID and signing key, so install the appropriate variant on each device. The Fire OS version is **not for Vega OS**. Android 6/API 23 is the minimum; a current, capable system WebView is required. Older Fire OS WebViews need hardware testing and may not support the hosted player's modern web features. Start with an updated Android TV/Google TV device or a recent Fire OS device.
 
@@ -22,6 +22,7 @@ These are **debug-signed sideloading betas**, not Google Play or Amazon Appstore
 - Video-only fullscreen with no bezel; compact controls disappear after five seconds.
 - Favorites, last channel, theme and caption preferences saved on the TV.
 - White/yellow captions, caption backing and ten subtitle-language choices through the existing caption engine. Embedded captions stay in the picture; a missing translation retains the original track.
+- Large, bundled support QR codes for the team’s Ko-fi page and the Internet Archive; scan with a phone.
 - System volume/Home buttons stay under Android/Fire OS control. No Google Play services dependency.
 
 The TV interface is bundled in the APK and applied only inside this app. The shared player loads from `https://rabbit-ears.stream/`. Internet access is required; videos are streamed rather than bundled. Settings and favorites are local to the TV in this beta; Discord sign-in and cross-device settings sync are not included.
@@ -44,6 +45,8 @@ Games are a separate rollout. See [the remote/gamepad compatibility assessment](
 
 Choose **Fullscreen** in the playback controls to fill the display with video and captions, with no TV bezel. **Exit full** restores the themed cabinet. This preference is saved. Back first hides controls, then leaves video-only fullscreen, then returns to the guide.
 
+Open **Support** in the guide, or choose a donation button in **Help**, to display a large QR code. The code stays visible until Back is pressed. Payments are completed on your phone.
+
 Controls hide after five seconds. Press OK to bring them back. Favorites are added from the playback controls and opened from the guide.
 
 ## Install on a TV
@@ -51,9 +54,9 @@ Controls hide after five seconds. Press OK to bring them back. Favorites are add
 Enable the TV's developer/ADB debugging mode, connect and authorize your computer, then install the matching APK:
 
 ```sh
-adb install -r rabbit-ears-tv-androidtv-beta.1.apk
+adb install -r rabbit-ears-tv-androidtv-beta.2.apk
 # Or, on an Android-based Fire TV:
-adb install -r rabbit-ears-tv-fireos-beta.1.apk
+adb install -r rabbit-ears-tv-fireos-beta.2.apk
 ```
 
 Open **rabbit-ears.stream tv** from the TV's apps list. Connection/pairing steps vary by device: use [Google's TV development guide](https://developer.android.com/training/tv/get-started/create) or [Amazon's Fire TV device connection guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device.html).

@@ -39,7 +39,7 @@
   }
   function guide(onlyFavorites=false){
    layerMode=onlyFavorites?'favorites':'guide';panel(onlyFavorites?'Favorite channels':'Channel guide');
-   const nav=make('nav','', 're-tv-menu');nav.append(button('All channels',()=>guide()),button('Favorites',()=>guide(true)),button('Themes',themes),button('Captions',captions),button('Help',help),button('Exit app',()=>{location.href='rabbitearstv://exit';}));layer.append(nav);
+   const nav=make('nav','', 're-tv-menu');nav.append(button('All channels',()=>guide()),button('Favorites',()=>guide(true)),button('Themes',themes),button('Captions',captions),button('Help',help),button('Support',support),button('Exit app',()=>{location.href='rabbitearstv://exit';}));layer.append(nav);
    const grid=make('div','','re-tv-grid');layer.append(grid);
    for(const [index,ch]of channels().entries()){
     if(onlyFavorites&&!favorites.includes(ch.no))continue;
@@ -63,11 +63,23 @@
    layer.append(button(store.get('re_caption_backing',false)?'Black backing: On':'Black backing: Off',()=>{apply({re_caption_backing:!store.get('re_caption_backing',false)});captions();}));
    layer.append(make('h2','Subtitle language'));const grid=make('div','','re-tv-grid');for(const [code,label]of langs){const b=button(label,()=>{apply({re_language_mode:'manual',re_caption_language:code});captions();});b.setAttribute('aria-pressed',String(store.get('re_caption_language','en')===code));grid.append(b);}layer.append(grid,make('p','Embedded captions are part of the picture. Translated tracks appear when available; the original track is retained while a translation is pending.'));focusFirst(colors);
   }
+  function support(){
+   layerMode='support';panel('Support Rabbit Ears');
+   layer.append(make('p','Open a large QR code, then scan it with your phone.'));
+   const choices=make('div','','re-tv-menu');choices.append(button('Buy the team a beer',()=>donation('team')),button('Donate to the Internet Archive',()=>donation('archive')));layer.append(choices);focusFirst(choices);
+  }
+  function donation(target){
+   const team=target==='team',url=team?'https://ko-fi.com/rabbitears':'https://archive.org/donate';
+   layerMode='donation';panel(team?'Buy the team a beer':'Support the Internet Archive');
+   const content=make('div','','re-tv-donation');const code=window.RabbitTVBuild?.donationQR?.[team?'team':'archive'];
+   if(code){const image=document.createElement('img');image.src=code;image.alt='Scan to open '+url;content.append(image);}
+   const words=make('div');words.append(make('h2','Scan with your phone'),make('p',team?'Support the Rabbit Ears team on Ko-fi.':'Help the Internet Archive preserve and share its collections.'),make('p',url,'re-tv-donation-url'),make('p','Complete your donation on your phone. Press Back to return to the TV.'));content.append(words);layer.append(content);focusFirst(layer);
+  }
   function help(){layerMode='help';panel('rabbit-ears.stream tv');if(window.RabbitTVBuild)layer.append(make('p',RabbitTVBuild.distribution+' · '+RabbitTVBuild.version));layer.append(make('p','Up / Down: change channel · OK: show controls / select · Menu: guide · Back: return · Channel + / −: change channel · Left / Right during playback: skip 15 seconds.'));
    layer.append(make('p','Your favorites, theme and caption choices are saved on this TV. The app follows the same live broadcast as the website.'));
    layer.append(make('p','Updates and downloads: github.com/printwizardscxcare-design/rabbit-ears-tv/releases'));
    layer.append(make('p','Internet Archive streams may become temporarily unavailable. The player retries automatically; choose Retry live playback if needed.'));
-   layer.append(button('Retry live playback',()=>{layer.hidden=true;layerMode='';tuneChannel(cur);}),button('Reload app',()=>location.reload()));focusFirst(layer);
+   layer.append(button('Retry live playback',()=>{layer.hidden=true;layerMode='';tuneChannel(cur);}),button('Reload app',()=>location.reload()),button('Buy the team a beer',()=>donation('team')),button('Donate to the Internet Archive',()=>donation('archive')));focusFirst(layer);
   }
   function showControls(){
    if(!layer.hidden)return;
@@ -78,7 +90,7 @@
    bar.classList.add('re-tv-hardware');const labels=['Guide','CH −','CH +',vid.paused?'Play':'Pause','Replay','Skip','CC',ch&&favorites.includes(ch.no)?'★ Saved':'Favorite','Themes',body.classList.contains('tv-picture-full')?'Exit full':'Fullscreen'];const sources=['guide','down','up','pause','back','fwd','cc','favorite','themes','full'];for(const [i,b]of [...bar.children].entries())hardware(b,labels[i],sources[i],i===0?'tabTv':i===7?'mute':i===8?'openSettings':sources[i]);bar.children[7].setAttribute('aria-pressed',String(!!ch&&favorites.includes(ch.no)));transport.append(bar);bar.children[3].focus({preventScroll:true});
    idle=setTimeout(hideControls,5000);
   }
-  function back(){if(!layer.hidden){if(layerMode==='guide')return false;guide();return true;}if(!transport.hidden){hideControls();return true;}if(body.classList.contains('tv-picture-full')){fullscreen();return true;}guide();return true;}
+  function back(){if(!layer.hidden){if(layerMode==='guide')return false;if(layerMode==='donation')support();else guide();return true;}if(!transport.hidden){hideControls();return true;}if(body.classList.contains('tv-picture-full')){fullscreen();return true;}guide();return true;}
   function visibleButtons(){const parent=!layer.hidden?layer:transport;return [...parent.querySelectorAll('button:not(:disabled),input,select')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]'));}
   function move(direction){
    const all=visibleButtons();if(!all.length)return;

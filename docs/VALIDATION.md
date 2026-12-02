@@ -1,6 +1,6 @@
 # Beta validation
 
-Version: 0.1.0-beta.1. Checked December 1, 2026.
+Version: 0.1.0-beta.2. Checked December 1, 2026.
 
 ## Passed locally
 
@@ -8,9 +8,11 @@ Version: 0.1.0-beta.1. Checked December 1, 2026.
 - Both distributable APKs: Android package-signature verification. Bundled TV JavaScript and CSS match the source byte for byte.
 - Browser integration: channel guide, D-pad focus, channel selection, local favorites, all nine themes, caption color/language, persistence, auto-hiding controls and Back navigation.
 - Video-only fullscreen fills the 1280 × 720 viewport in all nine themes, removes the bezel and retains the existing video element. Controls hide after five seconds; the exit toggle restores the cabinet.
-- Android TV API 36 emulator: installed/started the Android TV APK, played a real Internet Archive video with advancing playback time, and exercised hardware-key play/pause, channel selection, favorites and theme selection.
+- Android TV API 36 emulator (Beta 1 base player): installed/started the Android TV APK, played a real Internet Archive video with advancing playback time, and exercised hardware-key play/pause, channel selection, favorites and theme selection.
 
 The emulator host exited during later fullscreen/Back testing. Those final behaviors passed browser integration checks; a complete device acceptance run is still required.
+
+- Support QR codes: bundled images and browser-rendered QR screenshots decode to exactly `https://ko-fi.com/rabbitears` and `https://archive.org/donate`. Menus, large QR layout and Back are checked at 960 × 540 and 1280 × 720. QR codes are bundled, with no external QR service.
 
 ## Limits and next checks
 

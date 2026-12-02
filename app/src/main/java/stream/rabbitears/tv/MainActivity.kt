@@ -42,6 +42,10 @@ class MainActivity : ComponentActivity() {
     private var mediaSession: android.media.session.MediaSession? = null
     private val tvScript by lazy { assets.open("tv.js").bufferedReader().use { it.readText() } }
     private val tvStyle by lazy { assets.open("tv.css").bufferedReader().use { it.readText() } }
+    private val donationCodes by lazy { JSONObject().apply {
+        for (target in listOf("team", "archive")) put(target, "data:image/png;base64," + android.util.Base64.encodeToString(assets.open("donation-$target.png").use { it.readBytes() }, android.util.Base64.NO_WRAP))
+    } }
+
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,7 +106,7 @@ class MainActivity : ComponentActivity() {
                         if (supported != "true") showError(getString(R.string.webview_error))
                         else if (NavigationPolicy.ownedPage(view.url ?: "")) {
                             view.evaluateJavascript("(()=>{let s=document.getElementById('rabbit-tv-style');if(!s){s=document.createElement('style');s.id='rabbit-tv-style';document.head.append(s);}s.textContent=${JSONObject.quote(tvStyle)};})();", null)
-                            view.evaluateJavascript("window.RabbitTVBuild={version:${JSONObject.quote(BuildConfig.VERSION_NAME)},distribution:${JSONObject.quote(BuildConfig.DISTRIBUTION)}};", null)
+                            view.evaluateJavascript("window.RabbitTVBuild={version:${JSONObject.quote(BuildConfig.VERSION_NAME)},distribution:${JSONObject.quote(BuildConfig.DISTRIBUTION)},donationQR:$donationCodes};", null)
                             view.evaluateJavascript(tvScript, null)
                         }
                     }
